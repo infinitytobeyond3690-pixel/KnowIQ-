@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "UserProfileDoc",
+      "description": "User progress, role, country, language, daily goal, and Spark balance synced across sessions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nickname": { "type": "string" },
+        "country": { "type": "string" },
+        "occupationRole": { "type": "string", "enum": ["school", "college", "post_grad", "business", "job", "homemaker", "other"] },
+        "occupationCustom": { "type": "string" },
+        "languageCode": { "type": "string", "enum": ["en", "hi", "gu"] },
+        "dailyGoalMinutes": { "type": "integer" },
+        "inferredAgeTrack": { "type": "string" },
+        "totalSparks": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "challengeWins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "nickname", "country", "occupationRole", "languageCode", "dailyGoalMinutes", "inferredAgeTrack", "totalSparks", "currentStreak", "challengeWins", "createdAt", "updatedAt"]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Isolated owner-only email and inferred age metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "inferredBirthYearHint": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "email", "inferredBirthYearHint", "createdAt", "updatedAt"]
+    },
+    "ChallengeRoom": {
+      "title": "ChallengeRoom",
+      "description": "Share-code head-to-head timed puzzle & trivia duel room.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "title": { "type": "string" },
+        "mode": { "type": "string", "enum": ["TRIVIA", "PUZZLE_RUSH", "MIXED"] },
+        "worldId": { "type": "string" },
+        "questionCount": { "type": "integer" },
+        "timeLimitSeconds": { "type": "integer" },
+        "seed": { "type": "integer" },
+        "status": { "type": "string", "enum": ["WAITING", "ACTIVE", "FINISHED"] },
+        "participantUids": { "type": "array" },
+        "hostFinished": { "type": "boolean" },
+        "hostScore": { "type": "integer" },
+        "hostCorrect": { "type": "integer" },
+        "hostElapsedMs": { "type": "integer" },
+        "guestFinished": { "type": "boolean" },
+        "guestScore": { "type": "integer" },
+        "guestCorrect": { "type": "integer" },
+        "guestElapsedMs": { "type": "integer" },
+        "guestUid": { "type": "string" },
+        "guestName": { "type": "string" },
+        "winnerUid": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" }
+      },
+      "required": ["hostUid", "hostName", "title", "mode", "worldId", "questionCount", "timeLimitSeconds", "seed", "status", "participantUids", "hostFinished", "hostScore", "hostCorrect", "hostElapsedMs", "guestFinished", "guestScore", "guestCorrect", "guestElapsedMs", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Authenticated user profile summary scoped by UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateAccount" },
+      "description": "Owner-only PII document storing Google account email and inferred year hint."
+    },
+    "/challenges/{roomCode}": {
+      "schema": { "$ref": "#/entities/ChallengeRoom" },
+      "description": "Head-to-head Share-Code challenge rooms identified by short code."
+    }
+  }
+}
